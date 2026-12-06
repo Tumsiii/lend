@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LendLib SQL App</title>
+<script src="https://cdn.jsdelivr.net/npm/alasql@4.5.2/dist/alasql.min.js"></script>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1c2430;--mu:#667085;--ac:#2563eb;--bd:#d8dde5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161c;--card:#1b212b;--tx:#e6e9ef;--mu:#98a2b3;--ac:#6d9bff;--bd:#2e3745}}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:14px 18px;border-bottom:1px solid var(--bd);background:var(--card)}
+h1{font-size:18px;margin:0}header small{color:var(--mu)}
+main{display:grid;grid-template-columns:230px 1fr;gap:14px;padding:14px;max-width:1200px;margin:auto}
+@media(max-width:720px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);margin:0 0 8px}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:7px;padding:6px 10px;text-align:left}
+button:hover{border-color:var(--ac)}
+.q{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.run{background:var(--ac);color:#fff;border-color:var(--ac);text-align:center;margin-top:8px}
+textarea{width:100%;box-sizing:border-box;height:120px;font:14px ui-monospace,Consolas,monospace;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:7px;padding:8px;resize:vertical}
+.tb{font-size:13px;margin:0 0 6px}.tb b{color:var(--ac);cursor:pointer}.tb span{color:var(--mu)}
+.res{overflow-x:auto;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
+th{background:var(--bg);position:sticky;top:0}
+.msg{color:var(--mu);font-size:13px;margin:0 0 8px}.err{color:#d92d20}
+</style></head><body>
+<header><h1>LendLib Database</h1><small>Runs entirely in your browser – no SQL Server or IIS needed</small></header>
+<main>
+<aside class="card">
+<h2>Quick queries</h2><div class="q" id="presets"></div>
+<h2>Tables</h2><div id="tables"></div>
+</aside>
+<section class="card">
+<h2>SQL</h2>
+<textarea id="sql" spellcheck="false"></textarea>
+<button class="run" id="run">Run SQL (Ctrl+Enter)</button>
+<div class="res"><p class="msg" id="msg"></p><div id="out"></div></div>
+</section>
+</main>
+<script>
+const DATA={"tBook":{"cols":["bookNo","bookTitle","author","classCode"],"rows":[[1650980,"The secret history","Tartt Donna","823"],[1650981,"The secret history","Tartt Donna","823"],[1660001,"Inside Microsoft SQL Server","Delaney Kalen","5.7565"],[1660002,"Inside Microsoft SQL Server","Delaney Kalen","5.7565"],[1767601,"Tools for thought","Waddington CH","901"],[2900800,"The blue afternoon","Boyd William","824"],[2900801,"The blue afternoon","Boyd William","824"],[2990011,"Armadillo","Boyd William","824"],[2990012,"Armadillo","Boyd William","824"],[3123002,"Mastering Enterprise Java Beans","Roman Ed","5"],[3123003,"Mastering Enterprise Java Beans","Roman Ed","5"],[4425290,"Duende","Webster Jason","823"],[4736999,"Money","Amis Martin","823"],[4737000,"London Fields","Amis Martin","823"],[4787871,"SQL with Oracle","Smith W","5.7565"],[4787872,"SQL with Oracle","Smith W","5.7565"],[4798125,"Star of the Sea","O'Connor Joseph","823"],[63874323,"A burnt-out case","Greene Graham","823"],[66326126,"Data processing and SQL","Hartkemeier Harry","5.7565"],[66326127,"Data processing and SQL","Hartkemeier Harry","5.7565"],[67324677,"EDP in New York City","Yavitz Boris","338.4"],[68025212,"Fortran and business data processing","Anton Hector","005.133 FOR"],[71123441,"A second treasury of knitting patterns","Walker Barbara","746.43"],[71213322,"The third man","Greene Graham","824"],[71213323,"The third man","Greene Graham","824"],[71218397,"The confidential agent","Greene Graham","824"],[71218398,"The confidential agent","Greene Graham","824"],[72006641,"Introduction to crochet","MacKenzie C","746.43"],[72006642,"Introduction to crochet","MacKenzie C","746.43"],[72857777,"The craft of tatting","Attenborough Bessie","746.43"],[73766780,"Macrame","Phillips Mary","746.43"],[74111795,"Creative crochet","Edson N & Stimmel A","746.43"],[75002312,"Brighton Rock","Greene Graham","823"],[75002313,"Brighton Rock","Greene Graham","823"],[75343330,"I Claudius","Graves Robert","823"],[76120001,"The comedians","Greene Graham","823"],[76780042,"Knit your own Norwegian sweaters","Dale Yarn Company","746.43"],[78121200,"Fear and loathing in Las Vegas","Thompson Hunter S","823"],[80001272,"An introduction to Data models","Borkin Sheldon","5.7565"],[80001273,"An introduction to Data models","Borkin Sheldon","5.7565"],[83009712,"Brighton Rock","Greene Graham","823"],[83136514,"Database - a primer","Date Chris","5.7565"],[84000232,"Database for the IBM PC with SQL","Emerson Sandra","5.7565"],[84000233,"Database for the IBM PC with SQL","Emerson Sandra","5.7565"],[86001265,"The SQL papers","Stonebraker Michael","5.7565"],[87786122,"A guide to INGRES SQL","Date Chris","5.7565"],[87786123,"A guide to INGRES SQL","Date Chris","5.7565"],[89002132,"Analysis and comparison of relational databases","Valduriez Patrick","5.7565"],[89002133,"Analysis and comparison of relational databases","Valduriez Patrick","5.7565"],[89126111,"Handbook of relational database design","Fleming C","5.7565"],[89126112,"Handbook of relational database design","Fleming C","5.7565"],[89213113,"Object-oriented database programming","Alagic Suad","5.7565"],[89213114,"Object-oriented database programming","Alagic Suad","5.7565"],[89326915,"Data management and file structures","Loomis Mary","5.7565"],[89326916,"Data management and file structures","Loomis Mary","5.7565"],[90003438,"Relational database management with Oracle","Rolland F","005.7565 ORA"],[90003439,"Relational database management with Oracle","Rolland F","005.7565 ORA"],[90009999,"Sour sweet","Mo Timothy","823"],[90012311,"Possession","Byatt AS","823"],[90187276,"Intelligent SQL data handling","Murdoch S","5.7565"],[90271282,"Information and data modelling","Benyon David","5.7565"],[90785553,"An introduction to database systems","Date Chris","5.7565"],[90785554,"An introduction to SQL","Date Chris","5.7565"],[90785555,"An introduction to database systems","Date Chris","5.7565"],[90785556,"An introduction to database systems","Date Chris","5.7565"],[90785557,"An introduction to database systems","Date Chris","5.7565"],[91000233,"Talking it over","Barnes Julian","823"],[91001111,"City of the mind","Lively Penelope","823"],[91002135,"The famished road","Okri Ben","823"],[91002136,"The famished road","Okri Ben","823"],[91002137,"The famished road","Okri Ben","823"],[91002371,"The kindness of women","Ballard JG","823"],[91003213,"Wise children","Carter Angela","823"],[91004980,"The redundancy of courage","Mo Timothy","823"],[91011129,"The van","Doyle Roddy","823"],[91018712,"Time's arrow","Amis Martin","823"],[91064981,"Paradise news","Lodge David","823"],[92762666,"Data driven systems modelling","Planche Remi","5.7565"],[92876990,"Antoni Gaudi","Guell Xavier","720.92"],[93026511,"100 Years of shopping at Boots","Smith John","615"],[93168778,"Andalucia: a Rough Guide","Garvey Geoff","914.68"],[94611671,"Modula-2","Wirth Niklaus","5"],[95121214,"Zen and the art of motorcycle maintenance","Pirsig Robert","901"],[96161690,"Catcher in the rye","Salinger JD","823"],[97122644,"The new confessions","Boyd William","823"],[98252177,"London Fields","Amis Martin","823"],[99657611,"The rainbow","Lawrence DH","823"],[99886589,"Crochet for all","MacKenzie C","746.43"],[99886590,"Crochet for all","MacKenzie C","746.43"],[99988555,"SQL Server Manual","Gates Bill","5.7565"],[99988556,"SQL Server Manual","Gates Bill","5.7565"]]},"tClass":{"cols":["classCode","className"],"rows":[["005.133 FOR","Programming : FORTRAN"],["005.7565 ORA","Programming : Oracle"],["338.4","Economics : secondary and service industries"],["5","Programming"],["5.7565","Databases"],["615","Pharmacology & therapeutics"],["720.92","Architecture"],["746.43","Needle- and handwork : knitting"],["823","Fiction : English literature"],["824","Fiction : English literature : 1900-"],["901","Philosophy"],["914.68","Europe: Spain"]]},"tDept":{"cols":["deptNo","deptName"],"rows":[[1,"Computing"],[2,"Drama"],[3,"English"],[4,"Mathematics"],[5,"Pharmacy"],[6,"Philosophy"]]},"tLoan":{"cols":["bookNo","memberNo","dateIssue","dueBack","ret"],"rows":[[1650980,1005,"2025-12-17","2026-01-29",1],[1660001,1010,"2025-12-12","2026-01-24",1],[1660002,1009,"2025-12-24","2026-02-05",0],[1767601,1003,"2025-12-13","2026-01-25",1],[1767601,1012,"2025-12-08","2026-01-20",1],[3123003,1012,"2025-12-13","2026-01-25",1],[4787871,1001,"2026-01-10","2026-02-21",0],[4787872,1005,"2025-12-06","2026-01-18",0],[4798125,1010,"2025-12-06","2026-01-18",1],[63874323,1005,"2025-12-13","2026-01-25",1],[71123441,1012,"2026-01-07","2026-02-18",1],[71213322,1002,"2025-12-13","2026-01-25",1],[71218397,1011,"2025-11-30","2026-01-11",0],[84000232,1004,"2025-12-06","2026-01-18",0],[89213113,1001,"2026-01-25","2026-03-05",0],[90003438,1015,"2025-12-08","2026-01-20",1],[90003439,1002,"2025-12-07","2026-01-19",1],[90009999,1015,"2025-12-08","2026-01-20",0],[90012311,1019,"2026-01-22","2026-03-02",0],[90187276,1016,"2025-12-13","2026-01-25",1],[90785554,1016,"2025-12-13","2026-01-25",1],[90785555,1016,"2025-12-12","2026-01-24",1],[91000233,1019,"2025-11-24","2026-01-05",1],[91001111,1004,"2025-12-12","2026-01-24",1],[91002371,1002,"2025-12-19","2026-01-31",1],[91003213,1008,"2025-12-08","2026-01-20",1],[91004980,1004,"2025-12-06","2026-01-18",0],[91004980,1019,"2025-12-04","2026-01-16",1],[91011129,1013,"2025-12-22","2026-02-03",1],[91018712,1002,"2025-12-01","2026-01-13",1],[91018712,1004,"2025-12-13","2026-01-25",1],[92762666,1013,"2025-12-08","2026-01-20",0],[95121214,1003,"2025-12-13","2026-01-25",1],[99886589,1004,"2025-12-01","2026-01-13",1],[99886589,1009,"2025-12-05","2026-01-17",1],[99988555,1001,"2025-12-14","2026-01-26",1],[99988555,1008,"2025-11-30","2026-01-11",1],[99988556,1013,"2026-01-21","2026-03-01",1]]},"tMember":{"cols":["memberNo","surname","forename","telNo","deptNo","mbrFines"],"rows":[[1001,"Dodd","Elise","01273-699699",1,0.0],[1002,"Tubing","Akram","01273-556699",6,22.3],[1003,"Hooper","Gill","07729-444321",3,1.2],[1004,"Worth","Nichola","020-8546-258",1,0.0],[1005,"Al Khowarizmi","Mohammed","020-8975-669",5,1.45],[1006,"Von Neeman","Julia","07880-565621",1,0.35],[1007,"Mendelbrat","Anna","020-75648-236",6,0.0],[1008,"Epstein","Astrid","020-74569-632",1,2.0],[1009,"Bierpinski","Stella","020-78877-665",4,53.0],[1010,"Shyreswood","Walter","020-76655-852",1,44.0],[1011,"Fenrose","Rupert","020-7699-582",4,0.0],[1012,"Gadel","Ken","020-76645-852",6,6.5],[1013,"Rittgenstein","Lesley","020-86655-852",6,0.0],[1014,"Topper","Karl","01273-569856",5,0.0],[1015,"Pastal","Barney","01273-884412",4,0.0],[1016,"Heidigger","Alf","01273-478013",1,5.2],[1017,"Delpy","Marie","01273-473569",2,0.0],[1018,"Binnoche","Irene","01273-859321",2,1.23],[1019,"Jacob","Magali","01273-477566",2,2.5]]}};
+const PRESETS={
+"Book Titles Only":"SELECT bookTitle FROM tBook",
+"Some Book Details":"SELECT bookNo, author FROM tBook",
+"All Book Details":"SELECT * FROM tBook",
+"Books with class name":"SELECT b.bookNo, b.bookTitle, b.author, c.className\nFROM tBook b JOIN tClass c ON b.classCode = c.classCode",
+"Books not returned":"SELECT m.forename, m.surname, b.bookTitle, l.dueBack\nFROM tLoan l JOIN tMember m ON l.memberNo = m.memberNo\nJOIN tBook b ON l.bookNo = b.bookNo\nWHERE l.ret = 0 ORDER BY l.dueBack",
+"Fines by department":"SELECT d.deptName, SUM(m.mbrFines) AS totalFines, COUNT(*) AS members\nFROM tMember m JOIN tDept d ON m.deptNo = d.deptNo\nGROUP BY d.deptName ORDER BY totalFines DESC"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+for(const t in DATA){alasql("CREATE TABLE "+t);alasql.tables[t].data=DATA[t].rows.map(r=>Object.fromEntries(DATA[t].cols.map((c,i)=>[c,r[i]])));}
+function run(){
+  const q=$("sql").value.trim();if(!q)return;
+  try{
+    const t0=performance.now();let r=alasql(q);
+    if(!Array.isArray(r))r=[{result:r}];
+    const ms=(performance.now()-t0).toFixed(1);
+    if(!r.length){$("out").innerHTML="";$("msg").className="msg";$("msg").textContent="0 rows ("+ms+" ms)";return}
+    const cols=Object.keys(r[0]);
+    $("msg").className="msg";$("msg").textContent=r.length+" row(s), "+cols.length+" column(s) – "+ms+" ms";
+    $("out").innerHTML="<table><tr>"+cols.map(c=>"<th>"+esc(c)+"</th>").join("")+"</tr>"+r.map(x=>"<tr>"+cols.map(c=>"<td>"+esc(x[c])+"</td>").join("")+"</tr>").join("")+"</table>";
+  }catch(e){$("out").innerHTML="";$("msg").className="msg err";$("msg").textContent="Error: "+e.message}
+}
+for(const k in PRESETS){const b=document.createElement("button");b.textContent=k;b.onclick=()=>{$("sql").value=PRESETS[k];run()};$("presets").append(b)}
+$("tables").innerHTML=Object.keys(DATA).map(t=>`<p class="tb"><b data-t="${t}">${t}</b><br><span>${DATA[t].cols.join(", ")}</span></p>`).join("");
+$("tables").onclick=e=>{const t=e.target.dataset.t;if(t){$("sql").value="SELECT * FROM "+t;run()}};
+$("run").onclick=run;
+$("sql").addEventListener("keydown",e=>{if(e.ctrlKey&&e.key==="Enter")run()});
+$("sql").value=PRESETS["All Book Details"];run();
+</script></body></html>
